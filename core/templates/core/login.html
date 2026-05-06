@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}AskMe — Вход{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4">Вход</h1>
+
+        <form>
+            <div class="mb-3">
+                <label for="login-email" class="form-label">Email</label>
+                <input id="login-email" type="email" class="form-control">
+            </div>
+
+            <div class="mb-4">
+                <label for="login-password" class="form-label">Пароль</label>
+                <input id="login-password" type="password" class="form-control">
+                <div class="form-note mt-2">Минимум 8 символов.</div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">Войти</button>
+                <a href="{% url 'core:signup' %}" class="text-decoration-none">
+                    Нет аккаунта? Зарегистрироваться
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

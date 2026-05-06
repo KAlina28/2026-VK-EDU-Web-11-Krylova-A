@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AskMe — Профиль{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4">Настройки профиля</h1>
+
+        <div class="row g-4 align-items-start">
+            <div class="col-md-4 text-center">
+                <img src="{% static 'img/avatar.svg' %}" alt="Аватар" class="user-avatar-lg mb-3">
+                <div class="text-muted small">Текущая аватарка</div>
+            </div>
+
+            <div class="col-md-8">
+                <form>
+                    <div class="mb-3">
+                        <label for="profile-email" class="form-label">Email</label>
+                        <input id="profile-email" type="email" class="form-control" value="sweet_maria@example.com">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="profile-nick" class="form-label">Никнейм</label>
+                        <input id="profile-nick" type="text" class="form-control" value="sweet_maria">
+                        <div class="form-note mt-2">Никнейм отображается рядом с вашими вопросами и ответами.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="profile-avatar" class="form-label">Новая аватарка</label>
+                        <input id="profile-avatar" type="file" class="form-control">
+                        <div class="form-note mt-2">Форматы: jpg, png, svg.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
