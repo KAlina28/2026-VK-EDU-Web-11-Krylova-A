@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}AskMe — Регистрация{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+    <div class="card-body p-4">
+        <h1 class="h3 mb-4">Регистрация</h1>
+
+        <form>
+            <div class="mb-3">
+                <label for="signup-email" class="form-label">Email</label>
+                <input id="signup-email" type="email" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label for="signup-nick" class="form-label">Никнейм</label>
+                <input id="signup-nick" type="text" class="form-control">
+                <div class="form-note mt-2">От 3 до 30 символов.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="signup-avatar" class="form-label">Аватарка</label>
+                <input id="signup-avatar" type="file" class="form-control">
+                <div class="form-note mt-2">Допустимые форматы: jpg, png, svg.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="signup-password" class="form-label">Пароль</label>
+                <input id="signup-password" type="password" class="form-control">
+                <div class="form-note mt-2">Минимум 8 символов.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="signup-password-repeat" class="form-label">Повторите пароль</label>
+                <input id="signup-password-repeat" type="password" class="form-control">
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                <a href="{% url 'core:login' %}" class="text-decoration-none">
+                    Уже есть аккаунт? Войти
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

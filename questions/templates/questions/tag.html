@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}AskMe — Тег {{ tag }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">Вопросы по тегу: {{ tag }}</h1>
+
+{% for q in page_obj %}
+    {% include 'includes/question_card.html' %}
+{% endfor %}
+
+{% include 'includes/paginator.html' %}
+{% endblock %}
