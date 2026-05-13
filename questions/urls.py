@@ -6,7 +6,7 @@ app_name = "questions"
 urlpatterns = [
     path("", views.index, name="index"),
     path("hot/", views.hot, name="hot"),
-    path("tag/<slug:tag>/", views.tag, name="tag"),
+    path("tag/<str:tag>/", views.tag, name="tag"),
     path("question/<int:question_id>/", views.question, name="question"),
     path("ask/", views.ask, name="ask"),
 ]

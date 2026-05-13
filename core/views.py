@@ -1,11 +1,12 @@
 from django.shortcuts import render
-from application.mock_data import TAGS, BEST_MEMBERS
+
+from questions.models import Tag
 
 
 def get_base_context():
     return {
-        "popular_tags": TAGS,
-        "best_members": BEST_MEMBERS,
+        "popular_tags": Tag.objects.all()[:20],
+        "best_members": [],
     }
 
 

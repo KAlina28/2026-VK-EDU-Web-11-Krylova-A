@@ -1,12 +1,14 @@
 {% extends 'base.html' %}
 
-{% block title %}AskMe — Тег {{ tag }}{% endblock %}
+{% block title %}AskMe — Тег {{ tag.name }}{% endblock %}
 
 {% block content %}
-<h1 class="h2 mb-4">Вопросы по тегу: {{ tag }}</h1>
+<h1 class="h2 mb-4">Вопросы по тегу: {{ tag.name }}</h1>
 
 {% for q in page_obj %}
     {% include 'includes/question_card.html' %}
+{% empty %}
+    <div class="alert alert-info">По этому тегу пока нет вопросов.</div>
 {% endfor %}
 
 {% include 'includes/paginator.html' %}
