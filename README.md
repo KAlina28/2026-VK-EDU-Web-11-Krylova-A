@@ -74,7 +74,7 @@ http://127.0.0.1:8000/
 ```env
 DEBUG=True
 SECRET_KEY=django-insecure-docker-secret-key-change-me
-ALLOWED_HOSTS=127.0.0.1,localhost
+ALLOWED_HOSTS=127.0.0.1,localhost,0.0.0.0
 
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=askme
@@ -82,26 +82,25 @@ DB_USER=askme_user
 DB_PASSWORD=askme_password
 DB_HOST=db
 DB_PORT=5432
+
+POSTGRES_DB=askme
+POSTGRES_USER=askme_user
+POSTGRES_PASSWORD=askme_password
 ```
 ### 2. Запустить проект
 ```bash
 docker compose up --build
 ```
-### 3. Применить миграции внутри контейнера
-Если нужно:
-```bash
-docker compose exec web python manage.py migrate
-```
-### 4. Создать суперпользователя внутри контейнера
-```bash
-docker compose exec web python manage.py createsuperuser
-```
 После этого проект будет доступен по адресу:
 http://127.0.0.1:8000/
 
-### 5. Остановить контейнеры
+### 3. Остановить контейнеры
 ```bash
 docker compose down
+```
+## Создать суперпользователя внутри контейнера
+```bash
+docker compose exec web python manage.py createsuperuser
 ```
 ## Заполнение базы тестовыми данными
 Для заполнения базы используется management command:
