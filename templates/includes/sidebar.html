@@ -17,12 +17,16 @@
 <div class="card sidebar-card">
   <div class="card-body">
     <h2 class="h5 mb-3">Лучшие участники</h2>
-    <ol class="list-unstyled best-members mb-0">
-      {% for member in best_members %}
-      <li>
-        <a href="#" class="text-decoration-none">{{ member }}</a>
-      </li>
-      {% endfor %}
-    </ol>
+    {% if best_members %}
+        <ol class="list-unstyled best-members mb-0">
+            {% for member in best_members %}
+                <li>
+                    <a href="#" class="text-decoration-none">{{ member }}</a>
+                </li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <div class="text-muted small">Пока нет лучших участников.</div>
+    {% endif %}
   </div>
 </div>

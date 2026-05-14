@@ -8,6 +8,14 @@
     <div class="card-body p-4">
         <h1 class="h3 mb-4">Настройки профиля</h1>
 
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
         <div class="row g-4 align-items-start">
             <div class="col-md-4 text-center">
                 <img src="{% static 'img/avatar.svg' %}" alt="Аватар" class="user-avatar-lg mb-3">
@@ -15,23 +23,18 @@
             </div>
 
             <div class="col-md-8">
-                <form>
-                    <div class="mb-3">
-                        <label for="profile-email" class="form-label">Email</label>
-                        <input id="profile-email" type="email" class="form-control" value="sweet_maria@example.com">
-                    </div>
+                <form method="post">
+                    {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label for="profile-nick" class="form-label">Никнейм</label>
-                        <input id="profile-nick" type="text" class="form-control" value="sweet_maria">
-                        <div class="form-note mt-2">Никнейм отображается рядом с вашими вопросами и ответами.</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="profile-avatar" class="form-label">Новая аватарка</label>
-                        <input id="profile-avatar" type="file" class="form-control">
-                        <div class="form-note mt-2">Форматы: jpg, png, svg.</div>
-                    </div>
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
 
                     <button type="submit" class="btn btn-primary">Сохранить изменения</button>
                 </form>

@@ -10,7 +10,7 @@
             class="user-avatar"
           />
           <div class="d-flex flex-sm-column align-items-center gap-2 vote-box">
-            {% if q.vote == 'like' %}
+            {% if user.is_authenticated %} {% if q.vote == 'like' %}
             <button class="btn btn-success vote-btn text-white" type="button">
               +
             </button>
@@ -18,11 +18,21 @@
             <button class="btn btn-outline-success vote-btn" type="button">
               +
             </button>
+            {% endif %} {% else %}
+            <span title="Войдите, чтобы голосовать">
+              <button
+                class="btn btn-outline-success vote-btn"
+                type="button"
+                disabled
+              >
+                +
+              </button>
+            </span>
             {% endif %}
 
             <div class="vote-count">{{ q.rating }}</div>
 
-            {% if q.vote == 'dislike' %}
+            {% if user.is_authenticated %} {% if q.vote == 'dislike' %}
             <button class="btn btn-danger vote-btn text-white" type="button">
               −
             </button>
@@ -30,6 +40,16 @@
             <button class="btn btn-outline-danger vote-btn" type="button">
               −
             </button>
+            {% endif %} {% else %}
+            <span title="Войдите, чтобы голосовать">
+              <button
+                class="btn btn-outline-danger vote-btn"
+                type="button"
+                disabled
+              >
+                −
+              </button>
+            </span>
             {% endif %}
           </div>
         </div>
@@ -51,6 +71,7 @@
           <span>{{ q.created_at }}</span>
           <span>Автор: {{ q.author.username }}</span>
         </div>
+
         <div class="mt-3 d-flex flex-wrap gap-2 tags-row">
           {% for tag in q.tags.all %}
           <a

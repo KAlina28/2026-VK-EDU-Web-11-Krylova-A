@@ -10,7 +10,7 @@
             class="user-avatar"
           />
           <div class="d-flex flex-sm-column align-items-center gap-2 vote-box">
-            {% if a.vote == 'like' %}
+            {% if user.is_authenticated %} {% if a.vote == 'like' %}
             <button class="btn btn-success vote-btn text-white" type="button">
               +
             </button>
@@ -18,11 +18,21 @@
             <button class="btn btn-outline-success vote-btn" type="button">
               +
             </button>
+            {% endif %} {% else %}
+            <span title="Войдите, чтобы голосовать">
+              <button
+                class="btn btn-outline-success vote-btn"
+                type="button"
+                disabled
+              >
+                +
+              </button>
+            </span>
             {% endif %}
 
             <div class="vote-count">{{ a.rating }}</div>
 
-            {% if a.vote == 'dislike' %}
+            {% if user.is_authenticated %} {% if a.vote == 'dislike' %}
             <button class="btn btn-danger vote-btn text-white" type="button">
               −
             </button>
@@ -30,6 +40,16 @@
             <button class="btn btn-outline-danger vote-btn" type="button">
               −
             </button>
+            {% endif %} {% else %}
+            <span title="Войдите, чтобы голосовать">
+              <button
+                class="btn btn-outline-danger vote-btn"
+                type="button"
+                disabled
+              >
+                −
+              </button>
+            </span>
             {% endif %}
           </div>
         </div>
@@ -46,17 +66,40 @@
           </div>
 
           <div class="answer-status">
+            {% if user.is_authenticated and user == question.author %}
             <div class="form-check form-switch m-0">
               {% if a.is_correct %}
               <input class="form-check-input" type="checkbox" checked />
-              <label class="form-check-label text-success fw-semibold"
-                >Правильный ответ</label
-              >
+              <label class="form-check-label text-success fw-semibold">
+                Правильный ответ
+              </label>
               {% else %}
               <input class="form-check-input" type="checkbox" />
-              <label class="form-check-label">Правильный ответ</label>
+              <label class="form-check-label"> Правильный ответ </label>
               {% endif %}
             </div>
+            {% else %}
+            <span
+              title="{% if not user.is_authenticated %}Войдите, чтобы отметить правильный ответ{% else %}Только автор вопроса может отметить правильный ответ{% endif %}"
+            >
+              <div class="form-check form-switch m-0">
+                {% if a.is_correct %}
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  checked
+                  disabled
+                />
+                <label class="form-check-label text-success fw-semibold">
+                  Правильный ответ
+                </label>
+                {% else %}
+                <input class="form-check-input" type="checkbox" disabled />
+                <label class="form-check-label"> Правильный ответ </label>
+                {% endif %}
+              </div>
+            </span>
+            {% endif %}
           </div>
         </div>
       </div>
