@@ -7,6 +7,8 @@ from questions.models import Profile, Tag, Question, Answer, QuestionLike, Answe
 
 fake = Faker("ru_RU")
 
+BATCH_SIZE = 5000
+
 
 class Command(BaseCommand):
     help = "Наполняет базу тестовыми данными"
@@ -16,72 +18,54 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         ratio = options["ratio"]
-
         self.stdout.write(f"Начинаем заполнение с ratio={ratio}")
 
         self.stdout.write("Создаём пользователей")
-        users = []
-        for i in range(ratio):
-            users.append(
-                User(
-                    username=f"user_{i}_{fake.user_name()}",
-                    email=fake.email(),
-                    password="pbkdf2_sha256$720000$test$test",
-                )
+        users = [
+            User(
+                username=f"user_{i}_{fake.user_name()}",
+                email=fake.email(),
+                password="pbkdf2_sha256$720000$test$test",
             )
-        User.objects.bulk_create(users, ignore_conflicts=True)
+            for i in range(ratio)
+        ]
+        User.objects.bulk_create(users, ignore_conflicts=True, batch_size=BATCH_SIZE)
         user_ids = list(User.objects.values_list("id", flat=True))
         self.stdout.write(f"  Пользователей в базе: {len(user_ids)}")
 
         self.stdout.write("Создаём профили")
         existing_profiles = set(Profile.objects.values_list("user_id", flat=True))
-        profiles = []
-        for uid in user_ids:
-            if uid not in existing_profiles:
-                profiles.append(
-                    Profile(
-                        user_id=uid,
-                        rating=random.randint(-10, 100),
-                    )
-                )
-        Profile.objects.bulk_create(profiles, ignore_conflicts=True)
+        profiles = [
+            Profile(user_id=uid, rating=random.randint(-10, 100))
+            for uid in user_ids
+            if uid not in existing_profiles
+        ]
+        Profile.objects.bulk_create(
+            profiles, ignore_conflicts=True, batch_size=BATCH_SIZE
+        )
         self.stdout.write(f"  Профилей создано: {len(profiles)}")
 
         self.stdout.write("Создаём теги")
-        tags = []
-        for i in range(ratio):
-            word = fake.word() + str(i)
-            tags.append(
-                Tag(
-                    name=word,
-                    slug=word,
-                )
-            )
-        Tag.objects.bulk_create(tags, ignore_conflicts=True)
+        tags = [
+            Tag(name=f"{fake.word()}{i}", slug=f"{fake.word()}{i}")
+            for i in range(ratio)
+        ]
+        Tag.objects.bulk_create(tags, ignore_conflicts=True, batch_size=BATCH_SIZE)
         tag_ids = list(Tag.objects.values_list("id", flat=True))
         self.stdout.write(f"  Тегов в базе: {len(tag_ids)}")
 
         self.stdout.write("Создаём вопросы")
         questions_count = ratio * 10
-        batch_size = 5000
-        question_objects = []
-
-        for i in range(questions_count):
-            question_objects.append(
-                Question(
-                    title=fake.sentence(nb_words=8)[:256],
-                    text=fake.text(max_nb_chars=300),
-                    author_id=random.choice(user_ids),
-                    rating=random.randint(-20, 100),
-                )
+        questions = [
+            Question(
+                title=fake.sentence(nb_words=8)[:256],
+                text=fake.text(max_nb_chars=300),
+                author_id=random.choice(user_ids),
+                rating=random.randint(-20, 100),
             )
-            if len(question_objects) >= batch_size:
-                Question.objects.bulk_create(question_objects)
-                question_objects = []
-
-        if question_objects:
-            Question.objects.bulk_create(question_objects)
-
+            for _ in range(questions_count)
+        ]
+        Question.objects.bulk_create(questions, batch_size=BATCH_SIZE)
         question_ids = list(Question.objects.values_list("id", flat=True))
         self.stdout.write(f"  Вопросов в базе: {len(question_ids)}")
 
@@ -92,38 +76,27 @@ class Command(BaseCommand):
             selected_tags = random.sample(
                 tag_ids, min(random.randint(1, 3), len(tag_ids))
             )
-            for tid in selected_tags:
-                question_tags.append(ThroughModel(question_id=qid, tag_id=tid))
-
-            if len(question_tags) >= batch_size:
-                ThroughModel.objects.bulk_create(question_tags, ignore_conflicts=True)
-                question_tags = []
-
-        if question_tags:
-            ThroughModel.objects.bulk_create(question_tags, ignore_conflicts=True)
-        self.stdout.write("  Теги привязаны.")
+            question_tags.extend(
+                ThroughModel(question_id=qid, tag_id=tid) for tid in selected_tags
+            )
+        ThroughModel.objects.bulk_create(
+            question_tags, ignore_conflicts=True, batch_size=BATCH_SIZE
+        )
+        self.stdout.write(f"  Связей вопрос-тег: {len(question_tags)}")
 
         self.stdout.write("Создаём ответы")
         answers_count = ratio * 100
-        answer_objects = []
-
-        for i in range(answers_count):
-            answer_objects.append(
-                Answer(
-                    question_id=random.choice(question_ids),
-                    author_id=random.choice(user_ids),
-                    text=fake.text(max_nb_chars=200),
-                    is_correct=(random.random() < 0.05),
-                    rating=random.randint(-10, 50),
-                )
+        answers = [
+            Answer(
+                question_id=random.choice(question_ids),
+                author_id=random.choice(user_ids),
+                text=fake.text(max_nb_chars=200),
+                is_correct=(random.random() < 0.05),
+                rating=random.randint(-10, 50),
             )
-            if len(answer_objects) >= batch_size:
-                Answer.objects.bulk_create(answer_objects)
-                answer_objects = []
-
-        if answer_objects:
-            Answer.objects.bulk_create(answer_objects)
-
+            for _ in range(answers_count)
+        ]
+        Answer.objects.bulk_create(answers, batch_size=BATCH_SIZE)
         answer_ids = list(Answer.objects.values_list("id", flat=True))
         self.stdout.write(f"  Ответов в базе: {len(answer_ids)}")
 
@@ -131,65 +104,33 @@ class Command(BaseCommand):
         likes_count = ratio * 200
         q_likes_half = likes_count // 2
 
-        question_likes = set()
-        question_like_objects = []
+        q_pairs = set()
+        while len(q_pairs) < q_likes_half:
+            q_pairs.add((random.choice(user_ids), random.choice(question_ids)))
 
-        attempts = 0
-        while len(question_like_objects) < q_likes_half and attempts < q_likes_half * 3:
-            attempts += 1
-            uid = random.choice(user_ids)
-            qid = random.choice(question_ids)
-            key = (uid, qid)
-            if key not in question_likes:
-                question_likes.add(key)
-                question_like_objects.append(
-                    QuestionLike(
-                        user_id=uid,
-                        question_id=qid,
-                        value=random.choice([1, -1]),
-                    )
-                )
-                if len(question_like_objects) >= batch_size:
-                    QuestionLike.objects.bulk_create(
-                        question_like_objects, ignore_conflicts=True
-                    )
-                    question_like_objects = []
-
-        if question_like_objects:
-            QuestionLike.objects.bulk_create(
-                question_like_objects, ignore_conflicts=True
-            )
-        self.stdout.write(f"  Лайков вопросов создано: {len(question_likes)}")
+        question_likes = [
+            QuestionLike(user_id=uid, question_id=qid, value=random.choice([1, -1]))
+            for uid, qid in q_pairs
+        ]
+        QuestionLike.objects.bulk_create(
+            question_likes, ignore_conflicts=True, batch_size=BATCH_SIZE
+        )
+        self.stdout.write(f"  Лайков вопросов: {len(question_likes)}")
 
         self.stdout.write("Создаём лайки ответов")
         a_likes_half = likes_count // 2
 
-        answer_likes = set()
-        answer_like_objects = []
+        a_pairs = set()
+        while len(a_pairs) < a_likes_half:
+            a_pairs.add((random.choice(user_ids), random.choice(answer_ids)))
 
-        attempts = 0
-        while len(answer_like_objects) < a_likes_half and attempts < a_likes_half * 3:
-            attempts += 1
-            uid = random.choice(user_ids)
-            aid = random.choice(answer_ids)
-            key = (uid, aid)
-            if key not in answer_likes:
-                answer_likes.add(key)
-                answer_like_objects.append(
-                    AnswerLike(
-                        user_id=uid,
-                        answer_id=aid,
-                        value=random.choice([1, -1]),
-                    )
-                )
-                if len(answer_like_objects) >= batch_size:
-                    AnswerLike.objects.bulk_create(
-                        answer_like_objects, ignore_conflicts=True
-                    )
-                    answer_like_objects = []
-
-        if answer_like_objects:
-            AnswerLike.objects.bulk_create(answer_like_objects, ignore_conflicts=True)
-        self.stdout.write(f"  Лайков ответов создано: {len(answer_likes)}")
+        answer_likes = [
+            AnswerLike(user_id=uid, answer_id=aid, value=random.choice([1, -1]))
+            for uid, aid in a_pairs
+        ]
+        AnswerLike.objects.bulk_create(
+            answer_likes, ignore_conflicts=True, batch_size=BATCH_SIZE
+        )
+        self.stdout.write(f"  Лайков ответов: {len(answer_likes)}")
 
         self.stdout.write(self.style.SUCCESS("Готово!"))
