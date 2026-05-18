@@ -1,11 +1,24 @@
 from django.contrib.auth.models import User
 from django.db import models
+import uuid
+import os
+
+
+def avatar_upload_path(instance, filename):
+    ext = os.path.splitext(filename)[1].lower()
+    new_name = f"{uuid.uuid4().hex}{ext}"
+    return os.path.join("avatars", new_name)
 
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
-    avatar = models.ImageField(upload_to="avatars/", null=True, blank=True)
-    rating = models.IntegerField(default=0)
+    avatar = models.ImageField(
+        upload_to=avatar_upload_path,
+        null=True,
+        blank=True,
+        verbose_name="Аватар",
+    )
+    rating = models.IntegerField(default=0, verbose_name="Рейтинг")
 
     class Meta:
         verbose_name = "Профиль"
@@ -29,7 +42,12 @@ class Tag(models.Model):
 
 class QuestionManager(models.Manager):
     def get_queryset(self):
-        return super().get_queryset().select_related("author").prefetch_related("tags")
+        return (
+            super()
+            .get_queryset()
+            .select_related("author", "author__profile")
+            .prefetch_related("tags")
+        )
 
     def new_questions(self):
         return self.get_queryset().order_by("-created_at")
@@ -79,7 +97,11 @@ class Question(models.Model):
 
 class AnswerManager(models.Manager):
     def get_queryset(self):
-        return super().get_queryset().select_related("author", "question")
+        return (
+            super()
+            .get_queryset()
+            .select_related("author", "author__profile", "question")
+        )
 
     def for_question(self, question):
         return (

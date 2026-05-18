@@ -9,7 +9,11 @@
         <div class="row g-3">
             <div class="col-sm-auto">
                 <div class="d-flex flex-sm-column align-items-center gap-3">
-                    <img src="{% static 'img/avatar.svg' %}" alt="Аватар" class="user-avatar">
+                    {% if question.author.profile.avatar %}
+                        <img src="{{ question.author.profile.avatar.url }}" alt="Аватар" class="user-avatar">
+                    {% else %}
+                        <img src="{% static 'img/avatar.svg' %}" alt="Аватар" class="user-avatar">
+                    {% endif %}
                     <div class="d-flex flex-sm-column align-items-center gap-2 vote-box">
                         <button class="btn btn-outline-success vote-btn" type="button"
                             {% if not user.is_authenticated %}disabled title="Войдите, чтобы голосовать"{% endif %}>+</button>

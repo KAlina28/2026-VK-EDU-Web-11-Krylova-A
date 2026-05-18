@@ -30,11 +30,19 @@
         Задать вопрос
       </a>
       <div class="d-flex align-items-center gap-3">
+        {% if user.profile.avatar %}
+        <img
+          src="{{ user.profile.avatar.url }}"
+          alt="Аватар"
+          class="user-avatar"
+        />
+        {% else %}
         <img
           src="{% static 'img/avatar.svg' %}"
           alt="Аватар"
           class="user-avatar"
         />
+        {% endif %}
         <div class="small">
           <a
             href="{% url 'core:profile' %}"
@@ -44,7 +52,11 @@
           </a>
           <form method="post" action="{% url 'core:logout' %}" class="d-inline">
             {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <input
+              type="hidden"
+              name="next"
+              value="{{ request.get_full_path }}"
+            />
             <button
               type="submit"
               class="btn btn-link btn-sm p-0 text-muted text-decoration-none"

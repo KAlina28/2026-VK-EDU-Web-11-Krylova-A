@@ -72,7 +72,7 @@ def logout_view(request):
 @login_required(login_url="/login/")
 def profile(request):
     if request.method == "POST":
-        form = ProfileForm(request.POST, instance=request.user)
+        form = ProfileForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
             form.save()
             return redirect(reverse("core:profile"))

@@ -4,11 +4,19 @@
     <div class="row g-3">
       <div class="col-sm-auto">
         <div class="d-flex flex-sm-column align-items-center gap-3">
+          {% if q.author.profile.avatar %}
+          <img
+            src="{{ q.author.profile.avatar.url }}"
+            alt="Аватар"
+            class="user-avatar"
+          />
+          {% else %}
           <img
             src="{% static 'img/avatar.svg' %}"
             alt="Аватар"
             class="user-avatar"
           />
+          {% endif %}
           <div class="d-flex flex-sm-column align-items-center gap-2 vote-box">
             {% if user.is_authenticated %} {% if q.vote == 'like' %}
             <button class="btn btn-success vote-btn text-white" type="button">
