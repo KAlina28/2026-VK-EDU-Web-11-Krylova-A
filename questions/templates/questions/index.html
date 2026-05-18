@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}AskMe — Новые вопросы{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1 class="h2">Новые вопросы о кулинарии</h1>
+    <div class="btn-group">
+        <a href="{% url 'questions:index' %}" class="btn btn-primary">По дате</a>
+        <a href="{% url 'questions:hot' %}" class="btn btn-outline-primary">По рейтингу</a>
+    </div>
+</div>
+
+{% for q in page_obj %}
+    {% include 'includes/question_card.html' %}
+{% empty %}
+    <div class="alert alert-info">Пока нет ни одного вопроса.</div>
+{% endfor %}
+
+{% include 'includes/paginator.html' %}
+{% endblock %}
